@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+
+<meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Student Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #f3f0ff; color: #333; }
+
+        /* Navbar */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 30px; background: rgba(128,0,128,0.85);
+            color: #fff; position: sticky; top: 0; z-index: 1000;
+        }
+        .navbar h1 { font-size: 24px; cursor: pointer; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: bold; transition: 0.3s; }
+        .nav-links a:hover { color: #ffccff; }
+
+        /* Container */
+        .container { padding: 20px 40px; }
+
+        /* Dashboard Cards */
+        .cards { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+        .card {
+            background: #fff; flex: 1; min-width: 200px; padding: 20px;
+            border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(128,0,128,0.2); }
+        .card h2 { font-size: 18px; margin-bottom: 10px; color: #800080; }
+        .card p { font-size: 22px; font-weight: bold; }
+
+        /* Forms */
+        form { background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        form h2 { margin-bottom: 15px; color: #800080; }
+        form input, form select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc; }
+        form button {
+            padding: 10px 20px; background: #800080; color: #fff; border: none;
+            border-radius: 8px; cursor: pointer; transition: 0.3s;
+        }
+        form button:hover { background: #b300b3; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 15px; overflow: hidden; margin-bottom: 30px; }
+        table th, table td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        table th { background: #800080; color: #fff; }
+        table tr:hover { background: #f0e6ff; }
+
+        /* Receipt */
+        #receipt { background: #fff; padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 30px; }
+
+        /* Chart Container */
+        .chart-container { background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 30px; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 1s ease-in forwards; opacity: 0; }
+        @keyframes fadeIn { to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>ERP SMS</h1>
+        <div class="nav-links">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#admission">Admission</a>
+            <a href="#fees">Fees</a>
+            <a href="#hostel">Hostel</a>
+            <a href="#charts">Summary</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="fade-in">
+            <div class="cards">
+                <div class="card">
+                    <h2>Total Students</h2>
+                    <p id="totalStudents">0</p>
+                </div>
+                <div class="card">
+                    <h2>Total Fees Collected</h2>
+                    <p id="totalFees">₹0</p>
+                </div>
+                <div class="card">
+                    <h2>Hostel Occupied</h2>
+                    <p id="hostelOccupied">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admission Form -->
+        <section id="admission" class="fade-in">
+            <form id="admissionForm">
+                <h2>Student Admission</h2>
+                <input type="text" id="studentName" placeholder="Full Name" required>
+                <input type="email" id="studentEmail" placeholder="Email" required>
+                <input type="text" id="studentPhone" placeholder="Phone" required>
+                <button type="submit">Add Student</button>
+            </form>
+        </section>
+
+        <!-- Fee Collection -->
+        <section id="fees" class="fade-in">
+            <form id="feeForm">
+                <h2>Fee Collection</h2>
+                <select id="feeStudent" required>
+                    <option value="">Select Student</option>
+                </select>
+                <input type="number" id="feeAmount" placeholder="Amount" required>
+                <button type="submit">Collect Fee</button>
+            </form>
+            <div id="receipt"></div>
+        </section>
+
+        <!-- Hostel Management -->
+        <section id="hostel" class="fade-in">
+            <h2>Hostel Allocation</h2>
+            <form id="hostelForm">
+                <select id="hostelStudent" required>
+                    <option value="">Select Student</option>
+                </select>
+                <input type="text" id="hostelRoom" placeholder="Room Number" required>
+                <button type="submit">Allocate Room</button>
+            </form>
+            <table id="hostelTable">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- Summary Charts -->
+        <section id="charts" class="fade-in">
+            <h2>Summary Dashboard</h2>
+            <div class="chart-container">
+                <canvas id="feeChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="hostelChart"></canvas>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Central Database (JS Objects)
+        let students = [];
+        let fees = [];
+        let hostels = [];
+
+        // DOM Elements
+        const totalStudents = document.getElementById('totalStudents');
+        const totalFees = document.getElementById('totalFees');
+        const hostelOccupied = document.getElementById('hostelOccupied');
+        const feeStudent = document.getElementById('feeStudent');
+        const hostelStudent = document.getElementById('hostelStudent');
+        const receipt = document.getElementById('receipt');
+        const hostelTableBody = document.querySelector('#hostelTable tbody');
+
+        // Add Student
+        document.getElementById('admissionForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const name = document.getElementById('studentName').value;
+            const email = document.getElementById('studentEmail').value;
+            const phone = document.getElementById('studentPhone').value;
+            students.push({name,email,phone});
+            updateDashboard();
+            updateStudentSelects();
+            this.reset();
+            alert('Student Added Successfully!');
+        });
+
+        // Collect Fee
+        document.getElementById('feeForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const student = feeStudent.value;
+            const amount = parseFloat(document.getElementById('feeAmount').value);
+            fees.push({student,amount});
+            updateDashboard();
+            generateReceipt(student, amount);
+            this.reset();
+        });
+
+        // Allocate Hostel
+        document.getElementById('hostelForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const student = hostelStudent.value;
+            const room = document.getElementById('hostelRoom').value;
+            hostels.push({student, room});
+            updateDashboard();
+            updateHostelTable();
+            this.reset();
+        });
+
+        // Update Dashboard
+        function updateDashboard() {
+            totalStudents.textContent = students.length;
+            let feeSum = fees.reduce((a,b)=>a+b.amount,0);
+            totalFees.textContent = '₹' + feeSum;
+            hostelOccupied.textContent = hostels.length;
+            updateCharts();
+        }
+
+        // Update Select Dropdowns
+        function updateStudentSelects() {
+            feeStudent.innerHTML = '<option value="">Select Student</option>';
+            hostelStudent.innerHTML = '<option value="">Select Student</option>';
+            students.forEach(s => {
+                const option1 = document.createElement('option');
+                option1.value = s.name; option1.textContent = s.name;
+                feeStudent.appendChild(option1);
+                const option2 = document.createElement('option');
+                option2.value = s.name; option2.textContent = s.name;
+                hostelStudent.appendChild(option2);
+            });
+        }
+
+        // Generate Receipt
+        function generateReceipt(student, amount) {
+            receipt.innerHTML = `<h3>Receipt</h3>
+                <p>Student: <b>${student}</b></p>
+                <p>Amount Paid: <b>₹${amount}</b></p>
+                <p>Date: <b>${new Date().toLocaleDateString()}</b></p>`;
+        }
+
+        // Update Hostel Table
+        function updateHostelTable() {
+            hostelTableBody.innerHTML = '';
+            hostels.forEach(h => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${h.student}</td><td>${h.room}</td>`;
+                hostelTableBody.appendChild(tr);
+            });
+        }
+
+        // Charts
+        let feeChart, hostelChart;
+        function updateCharts() {
+            const feeCtx = document.getElementById('feeChart').getContext('2d');
+            const hostelCtx = document.getElementById('hostelChart').getContext('2d');
+
+            const feeData = {
+                labels: students.map(s=>s.name),
+                datasets: [{label:'Fees Paid', data: students.map(s=>{
+                    return fees.filter(f=>f.student===s.name).reduce((a,b)=>a+b.amount,0);
+                }), backgroundColor:'rgba(128,0,128,0.6)'}]
+            };
+            const hostelData = {
+                labels: hostels.map(h=>h.student),
+                datasets: [{label:'Room Allocated', data: hostels.map(()=>1), backgroundColor:'rgba(255,99,132,0.6)'}]
+            };
+
+            if(feeChart) feeChart.destroy();
+            if(hostelChart) hostelChart.destroy();
+            feeChart = new Chart(feeCtx,{type:'bar',data:feeData,options:{responsive:true}});
+            hostelChart = new Chart(hostelCtx,{type:'bar',data:hostelData,options:{responsive:true}});
+        }
+    </script>
+</body>
+</html>
